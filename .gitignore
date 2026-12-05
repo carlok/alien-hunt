@@ -9,3 +9,5 @@ build/
 alien-hunt.toml
 alien-hunt.*.toml
 .env
+local/
+cache/

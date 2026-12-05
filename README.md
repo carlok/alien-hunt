@@ -70,6 +70,8 @@ alien-hunt run https://github.com/authlib/joserfc \
   --known cases/joserfc.toml
 ```
 
+To keep the host untouched, `scripts/ah-container.sh alien-hunt …` (or `python -m pytest`) runs everything in a Python 3.12 container on the Podman machine. The confirmation containers it starts are siblings, through the machine's socket, and the repository is mounted at the same absolute path inside and outside. On macOS that needs the repository under a directory the machine shares (`/Users`). The runner's first use creates `local/venv`, which is gitignored.
+
 To see what a run would work with before paying for it, `pool` prints the atoms it keeps and the pairs it would draw, with no model, no API key and no cost (`--json` for the raw list):
 
 ```bash
