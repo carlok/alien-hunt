@@ -288,13 +288,31 @@ def load_alien_hunt():
     return atoms, fetch_github
 
 
+def excluded_ids(manifests: list[Path]) -> set[str]:
+    return {
+        json.loads(line)["id"]
+        for path in manifests
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    }
+
+
 def cmd_select(args) -> int:
     atoms, _ = load_alien_hunt()
     api = GhApi(args.cache)
     found = scan(args.advisories)
     print(f"{len(found)} qualifying advisories before the API check", file=sys.stderr)
+    if args.after:
+        # A fresh split: published after a model's training cut-off, and in no earlier manifest.
+        left_out = excluded_ids(args.exclude)
+        later = [item for item in found if item["published"][:10] > args.after]
+        found = [{**item, "split": "fresh"} for item in later if item["id"] not in left_out]
+        print(f"{len(later)} published after {args.after}, {len(found)} not in an earlier manifest", file=sys.stderr)
+        plan = (("fresh", args.fresh),)
+    else:
+        plan = (("tune", args.tune), ("heldout", args.heldout))
     out = []
-    for split, count in (("tune", args.tune), ("heldout", args.heldout)):
+    for split, count in plan:
         pool = [item for item in found if item["split"] == split]
         chosen = choose(pool, count=count, seed=args.seed, per_repo=args.per_repo, family_share=args.family_share,
                         resolver=lambda item: resolve(item, api, atoms), workers=args.workers)
@@ -346,12 +364,15 @@ def main(argv: list[str] | None = None) -> int:
     pick.add_argument("--per-repo", type=int, default=2)
     pick.add_argument("--family-share", type=float, default=0.3)
     pick.add_argument("--workers", type=int, default=8)
+    pick.add_argument("--after", help="a fresh split instead: advisories published after this date (YYYY-MM-DD)")
+    pick.add_argument("--exclude", type=Path, action="append", default=[], help="manifest whose ids are left out (repeatable)")
+    pick.add_argument("--fresh", type=int, default=0, help="how many cases to draw from the fresh split")
     snap = sub.add_parser("snapshot")
     snap.add_argument("manifest", type=Path)
     snap.add_argument("--root", type=Path, required=True, help="where the case folders go")
     snap.add_argument("--scratch", type=Path, required=True, help="where checkouts live until they are pruned")
     snap.add_argument("--cache", type=Path, required=True)
-    snap.add_argument("--split", choices=("tune", "heldout"))
+    snap.add_argument("--split", choices=("tune", "heldout", "fresh"))
     snap.add_argument("--workers", type=int, default=6)
     snap.add_argument("--max-repo-kb", type=int, default=2_000_000)
     args = parser.parse_args(argv)

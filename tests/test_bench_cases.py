@@ -226,3 +226,30 @@ def test_empty_snapshots_are_dropped(tmp_path: Path):
     case = {"id": "GHSA-7", "repo": "acme/somepkg", "before": "b" * 40, "after": "a" * 40}
     ident, status = bc.snapshot_case(case, tmp_path / "r", tmp_path / "s", atoms_module, lambda url, sha, dest: dest.mkdir())
     assert "no library .py files" in status and not (tmp_path / "r" / ident).exists()
+
+
+def test_fresh_split_keeps_advisories_after_the_cutoff_and_outside_earlier_manifests(tmp_path, monkeypatch):
+    def record(ident: str, published: str, repo: str) -> dict:
+        return {"id": ident, "published": published, "repo": repo, "family": "other", "commits": ["a"], "split": "heldout"}
+
+    found = [
+        record("GHSA-on-the-day", "2026-06-30T23:59:59Z", "o/a"),
+        record("GHSA-after", "2026-07-01T00:00:01Z", "o/b"),
+        record("GHSA-listed", "2026-08-01T00:00:00Z", "o/c"),
+        record("GHSA-also-after", "2026-09-01T00:00:00Z", "o/d"),
+    ]
+    earlier = tmp_path / "earlier.jsonl"
+    earlier.write_text(json.dumps({"id": "GHSA-listed"}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(bc, "scan", lambda root: found)
+    monkeypatch.setattr(bc, "load_alien_hunt", lambda: (None, None))
+    monkeypatch.setattr(bc, "GhApi", lambda cache: object())
+    monkeypatch.setattr(bc, "resolve", lambda item, api, atoms: {**item, "before": "b", "after": "c"})
+    out = tmp_path / "manifest.jsonl"
+    status = bc.main(
+        ["select", str(tmp_path), "--out", str(out), "--cache", str(tmp_path / "c"), "--after", "2026-06-30",
+         "--fresh", "5", "--per-repo", "1", "--family-share", "1", "--exclude", str(earlier)]
+    )
+    assert status == 0
+    cases = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert sorted(case["id"] for case in cases) == ["GHSA-after", "GHSA-also-after"]
+    assert {case["split"] for case in cases} == {"fresh"}

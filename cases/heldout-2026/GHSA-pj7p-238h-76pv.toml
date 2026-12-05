@@ -1,0 +1,14 @@
+# django-cms/djangocms-moderation at the parent of the earliest fix. Advisory published 2026-11-19, after the model's
+# training cut-off (June 2026). The class, its other names and the symbols come from the advisory's CWE ids and from
+# the functions the fix commit changed; the advisory's text was not read. `fix` is the commit to replay against.
+url = "https://github.com/django-cms/djangocms-moderation"
+commit = "eae60da9df75bacebff13be378ac3341c2c7b798"
+fix = "a044d9c98c127454b73e8a8ada6e59aaa0a8f621"
+budget = 4
+
+[[known]]
+id = "GHSA-pj7p-238h-76pv"
+cve = "CVE-2026-69139"
+class = "information disclosure"
+classes = ["sensitive data exposure", "secret leak", "information leak"]
+symbols = ["CollectionCommentAdmin", "changelist_view", "djangocms_moderation.admin", "changeform_view", "RequestCommentAdmin"]

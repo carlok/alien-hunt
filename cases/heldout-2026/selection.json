@@ -1,0 +1,345 @@
+{
+  "cases": [
+    {
+      "after": "77a5f1c8ce00da2b0b8c5f6e9cc129920085f114",
+      "before": "145a9a4690cb4d9de30d15fcc2984e34c49df741",
+      "commits": [
+        "77a5f1c8ce00da2b0b8c5f6e9cc129920085f114"
+      ],
+      "cwe": [
+        "CWE-287"
+      ],
+      "drawn_hit": 0.15,
+      "family": "authn-authz",
+      "id": "GHSA-3jp2-3mrg-2vxc",
+      "library_lines": 12492,
+      "linear": true,
+      "package": "oauthlib",
+      "pool_size": 5920,
+      "published": "2026-10-27T13:30:17Z",
+      "repo": "oauthlib/oauthlib",
+      "split": "fresh",
+      "targets": [
+        "oauthlib/common.py:Request.__init__:346-396",
+        "oauthlib/oauth2/rfc6749/grant_types/base.py:GrantTypeBase.validate_client_public:200-218",
+        "oauthlib/oauth2/rfc8628/endpoints/device_authorization.py:DeviceAuthorizationEndpoint.__init__:36-61",
+        "oauthlib/oauth2/rfc8628/endpoints/device_authorization.py:DeviceAuthorizationEndpoint.validate_device_authorization_request:94-141",
+        "oauthlib/oauth2/rfc8628/endpoints/device_authorization.py:DeviceAuthorizationEndpoint.create_device_authorization_response:144-232",
+        "oauthlib/oauth2/rfc8628/grant_types/device_code.py:DeviceCodeGrant.validate_token_request:36-66"
+      ]
+    },
+    {
+      "after": "fbf1e8f21c050256579de9199e53b6807e49014a",
+      "before": "a4b7d337b1eb699ad4bad532a4b3fc68f8ec2408",
+      "commits": [
+        "fbf1e8f21c050256579de9199e53b6807e49014a"
+      ],
+      "cwe": [
+        "CWE-1333"
+      ],
+      "drawn_hit": 0.85,
+      "family": "resource-exhaustion",
+      "id": "GHSA-3qgw-g8j9-rcg4",
+      "library_lines": 1635,
+      "linear": true,
+      "package": "semver",
+      "pool_size": 208,
+      "published": "2026-12-01T19:08:01Z",
+      "repo": "python-semver/python-semver",
+      "split": "fresh",
+      "targets": [
+        "src/semver/version.py:Version.__init__:157-178",
+        "src/semver/version.py:Version._increment_string:333-348",
+        "src/semver/version.py:Version.parse:758-810"
+      ]
+    },
+    {
+      "after": "30a3308446cd8f81a9446e5a2ed657c0d8d86072",
+      "before": "584e892695deb28d8f09b258db981006bbb1b229",
+      "commits": [
+        "30a3308446cd8f81a9446e5a2ed657c0d8d86072"
+      ],
+      "cwe": [
+        "CWE-22"
+      ],
+      "drawn_hit": 1.0,
+      "family": "path-and-file",
+      "id": "GHSA-4h8q-hh2j-755w",
+      "library_lines": 4652,
+      "linear": true,
+      "package": "blender-mcp",
+      "pool_size": 1129,
+      "published": "2026-07-24T15:33:04Z",
+      "repo": "ahujasid/blender-mcp",
+      "split": "fresh",
+      "targets": [
+        "addon.py:BlenderMCPServer.download_polyhaven_asset:555-876"
+      ]
+    },
+    {
+      "after": "ffb88cca745c591224f74a8e86414a85e8f35fc0",
+      "before": "537d072664390021db756f9d158f4a68b85ff930",
+      "commits": [
+        "ffb88cca745c591224f74a8e86414a85e8f35fc0"
+      ],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
+      "drawn_hit": 1.0,
+      "family": "resource-exhaustion",
+      "id": "GHSA-4j63-6c4x-wfg4",
+      "library_lines": 4363,
+      "linear": true,
+      "package": "soupsieve",
+      "pool_size": 2226,
+      "published": "2026-11-13T00:45:18Z",
+      "repo": "facelessuser/soupsieve",
+      "split": "fresh",
+      "targets": [
+        "soupsieve/css_match.py:CSSMatch.__init__:516-557",
+        "soupsieve/css_match.py:CSSMatch.reset:559-562",
+        "soupsieve/css_match.py:CSSMatch.match_past_relations:808-834",
+        "soupsieve/css_match.py:CSSMatch.match_future_child:836-848",
+        "soupsieve/css_match.py:CSSMatch.match_future_relations:850-871"
+      ]
+    },
+    {
+      "after": "000ed85e4e48771eff460bf4fc721fb43de80e08",
+      "before": "411b4ac6cf054e61a8fb44c236990fda1e41ade4",
+      "commits": [
+        "000ed85e4e48771eff460bf4fc721fb43de80e08"
+      ],
+      "cwe": [
+        "CWE-22"
+      ],
+      "drawn_hit": 0.25,
+      "family": "path-and-file",
+      "id": "GHSA-5639-2j2p-m4mx",
+      "library_lines": 8292,
+      "linear": true,
+      "package": "Mako",
+      "pool_size": 5947,
+      "published": "2026-10-05T23:42:02Z",
+      "repo": "sqlalchemy/mako",
+      "split": "fresh",
+      "targets": [
+        "mako/template.py:Template.__init__:225-338"
+      ]
+    },
+    {
+      "after": "8daaf221c1a681e6656a580b01f89f155ad97200",
+      "before": "ede42c3aa7678e2c717a19ff1efa97d0736f53a1",
+      "commits": [
+        "8daaf221c1a681e6656a580b01f89f155ad97200"
+      ],
+      "cwe": [
+        "CWE-295",
+        "CWE-347"
+      ],
+      "drawn_hit": 1.0,
+      "family": "crypto-and-tls",
+      "id": "GHSA-859w-52fx-hcm6",
+      "library_lines": 8082,
+      "linear": true,
+      "package": "soapbar",
+      "pool_size": 7360,
+      "published": "2026-11-24T22:41:44Z",
+      "repo": "hitoshyamamoto/soapbar",
+      "split": "fresh",
+      "targets": [
+        "src/soapbar/core/wssecurity.py:verify_envelope_bsp:1219-1323"
+      ]
+    },
+    {
+      "after": "b79d9a96843a6f5950bb2bfab5d059bdc61c538b",
+      "before": "567e3006d6c26ace8e7e73117645314be09dfc81",
+      "commits": [
+        "b79d9a96843a6f5950bb2bfab5d059bdc61c538b"
+      ],
+      "cwe": [
+        "CWE-116",
+        "CWE-248",
+        "CWE-775"
+      ],
+      "drawn_hit": 1.0,
+      "family": "injection",
+      "id": "GHSA-cp25-j9x5-p5xm",
+      "library_lines": 31487,
+      "linear": true,
+      "package": "urwid",
+      "pool_size": 9600,
+      "published": "2026-11-09T22:05:06Z",
+      "repo": "urwid/urwid",
+      "split": "fresh",
+      "targets": [
+        "urwid/display/web.py:handle_short_request:504-569"
+      ]
+    },
+    {
+      "after": "7476be755794e30ab0b40bebf3c84d8c37ab835d",
+      "before": "771b7e6e3bff6ee72efb0120d97357bd64e5c515",
+      "commits": [
+        "7476be755794e30ab0b40bebf3c84d8c37ab835d"
+      ],
+      "cwe": [
+        "CWE-1395",
+        "CWE-79"
+      ],
+      "drawn_hit": 0.6,
+      "family": "injection",
+      "id": "GHSA-f858-585q-v7xp",
+      "library_lines": 16164,
+      "linear": true,
+      "package": "flexviz",
+      "pool_size": 9600,
+      "published": "2026-12-01T17:41:14Z",
+      "repo": "flex-analytics/flexviz",
+      "split": "fresh",
+      "targets": [
+        "flexviz/adapters/plotly_adapter.py:PlotlyAdapter._build_dashboard_html:322-508"
+      ]
+    },
+    {
+      "after": "b0a2e968815f3ed9e129efb0f5f7e935a9dacd1d",
+      "before": "01c177fecddd9db1def23ba509ab31b12ab4fbc5",
+      "commits": [
+        "b0a2e968815f3ed9e129efb0f5f7e935a9dacd1d",
+        "3d6cb7a51f2ad7ea57e529121dbd5d56f29fefe8"
+      ],
+      "cwe": [
+        "CWE-22",
+        "CWE-73"
+      ],
+      "drawn_hit": 1.0,
+      "family": "path-and-file",
+      "id": "GHSA-fr3h-cpq2-9496",
+      "library_lines": 2207,
+      "linear": false,
+      "package": "mail-parser",
+      "pool_size": 980,
+      "published": "2026-11-16T22:10:55Z",
+      "repo": "SpamScope/mail-parser",
+      "split": "fresh",
+      "targets": [
+        "src/mailparser/utils.py:write_attachments:783-790",
+        "src/mailparser/utils.py:write_sample:793-813"
+      ]
+    },
+    {
+      "after": "c2f2ae4663bef19ee8b07f2cf5a2344f9155d826",
+      "before": "93ca3b72e9e839c6f18f6a549ccf3ac43c8db405",
+      "commits": [
+        "c2f2ae4663bef19ee8b07f2cf5a2344f9155d826"
+      ],
+      "cwe": [
+        "CWE-345",
+        "CWE-384"
+      ],
+      "drawn_hit": 0.05,
+      "family": "crypto-and-tls",
+      "id": "GHSA-h2r5-x5m7-3935",
+      "library_lines": 20837,
+      "linear": true,
+      "package": "social-auth-core",
+      "pool_size": 6640,
+      "published": "2026-10-28T21:16:51Z",
+      "repo": "python-social-auth/social-core",
+      "split": "fresh",
+      "targets": [
+        "social_core/backends/open_id_connect.py:OpenIdConnectAuth.__init__:112-116",
+        "social_core/backends/open_id_connect.py:OpenIdConnectAuth.auth_params:252-335",
+        "social_core/backends/open_id_connect.py:OpenIdConnectAuth.validate_claims:397-419"
+      ]
+    },
+    {
+      "after": "ce3ec3390784780a530047e0e77be5ff457636a4",
+      "before": "72e4803405816c371ed3b2cb4be181c47f038406",
+      "commits": [
+        "ce3ec3390784780a530047e0e77be5ff457636a4"
+      ],
+      "cwe": [
+        "CWE-407"
+      ],
+      "drawn_hit": 0.05,
+      "family": "resource-exhaustion",
+      "id": "GHSA-mm57-4v3p-rchx",
+      "library_lines": 11560,
+      "linear": true,
+      "package": "pyasn1",
+      "pool_size": 7120,
+      "published": "2026-10-30T23:06:46Z",
+      "repo": "pyasn1/pyasn1",
+      "split": "fresh",
+      "targets": [
+        "pyasn1/codec/ber/decoder.py:RealPayloadDecoder.valueDecoder:538-642"
+      ]
+    },
+    {
+      "after": "a044d9c98c127454b73e8a8ada6e59aaa0a8f621",
+      "before": "eae60da9df75bacebff13be378ac3341c2c7b798",
+      "commits": [
+        "a044d9c98c127454b73e8a8ada6e59aaa0a8f621"
+      ],
+      "cwe": [
+        "CWE-200",
+        "CWE-639",
+        "CWE-862"
+      ],
+      "drawn_hit": 0.95,
+      "family": "info-disclosure",
+      "id": "GHSA-pj7p-238h-76pv",
+      "library_lines": 5743,
+      "linear": true,
+      "package": "djangocms-moderation",
+      "pool_size": 800,
+      "published": "2026-11-19T16:09:30Z",
+      "repo": "django-cms/djangocms-moderation",
+      "split": "fresh",
+      "targets": [
+        "djangocms_moderation/admin.py:CollectionCommentAdmin.changelist_view:934-950",
+        "djangocms_moderation/admin.py:CollectionCommentAdmin.changeform_view:952-976",
+        "djangocms_moderation/admin.py:RequestCommentAdmin.changelist_view:1018-1037",
+        "djangocms_moderation/admin.py:RequestCommentAdmin.changeform_view:1039-1058"
+      ]
+    }
+  ],
+  "steps": [
+    [
+      "snapshotted",
+      52
+    ],
+    [
+      "not already in a case file of this repository (3 ids)",
+      51
+    ],
+    [
+      "fix changes a function in the vulnerable tree",
+      49
+    ],
+    [
+      "the fix changes at most 10 functions",
+      42
+    ],
+    [
+      "drawn_hit above 0 over the seeds",
+      19
+    ],
+    [
+      "first fix commit after 2026-06-30",
+      19
+    ],
+    [
+      "pure-Python wheel and every dependency has a wheel",
+      16
+    ],
+    [
+      "`alien-hunt pool` runs and yields pairs",
+      16
+    ],
+    [
+      "drawn: seed 0, at most 3 per family, one per repository",
+      12
+    ]
+  ]
+}
