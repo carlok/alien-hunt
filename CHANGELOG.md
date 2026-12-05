@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **`--cache DIR`** keeps the paid stages that do not depend on `--seed` (the plain reviews, the embeddings of their claims, the invariant filter and the coherence ratings) in a content-addressed store, so a second seed on the same commit does not pay for them again. Off unless `--cache` is given; `--no-cache` turns it off. Hunts are never cached. A hit costs 0 USD, and `REPORT.md` and `run.json` name the cached stages and the run that paid for them. The key holds the repository, the full commit, a hash of the tree, both models, every config field that changes a prompt or a reply, the version and a hash of the prompt code.
+- **`scripts/ah-container.sh`** runs alien-hunt, or its tests, in a Python 3.12 container on the Podman machine, with the confirmation containers as siblings, so nothing is installed on the host.
+
 ## 0.2.0 (2026-11-18)
 
 ### New
