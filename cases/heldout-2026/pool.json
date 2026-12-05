@@ -1,0 +1,90 @@
+{
+  "GHSA-3hj7-6vmj-h8v4": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-3jp2-3mrg-2vxc": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-3qgw-g8j9-rcg4": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-4h8q-hh2j-755w": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-4j63-6c4x-wfg4": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-556j-vv39-8rqv": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-5639-2j2p-m4mx": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-567q-5qvw-pf92": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-5gvf-7wqf-r4cv": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-859w-52fx-hcm6": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-8g6f-qw9x-4q6q": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-9pg5-8c7x-5hfx": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-cp25-j9x5-p5xm": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-f858-585q-v7xp": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-fr3h-cpq2-9496": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-h2r5-x5m7-3935": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-hmq2-w58f-27jc": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-mm57-4v3p-rchx": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-pj7p-238h-76pv": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-pjvx-prjx-h659": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-w7wg-6q7v-44f2": {
+    "error": null,
+    "pairs": 20
+  },
+  "GHSA-wv8v-v4c5-v75j": {
+    "error": null,
+    "pairs": 20
+  }
+}
