@@ -71,6 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--known", type=Path, help="TOML allowlist of public advisories")
     run.add_argument("--seed", type=int, default=0)
     run.add_argument("--arms", type=int, default=0, help="hunt N picks per selection rule, with the floor off (README)")
+    run.add_argument("--cache", type=Path, help="reuse the plain reviews, their embeddings and the coherence ratings across runs (README)")
+    run.add_argument("--no-cache", action="store_true", help="ignore --cache: every paid stage is paid for")
     arms = sub.add_parser("arms", help="add up the runs made with --arms (no model calls)")
     arms.add_argument("runs", nargs="+", type=Path, help="run folders, each with a 06-arms.json")
     arms.add_argument("--labels", type=Path, help='JSON from the ids in local/arms-to-label.jsonl to "real" or "not"')
@@ -268,6 +270,7 @@ def _run(args: argparse.Namespace) -> int:
         min_coherence=config.min_coherence,
         fallback_hunts=config.fallback_hunts,
         arms=args.arms,
+        cache_dir=None if args.no_cache else args.cache,
     )
     print(report)
     return 0

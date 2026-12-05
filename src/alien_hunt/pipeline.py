@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import random
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,6 +14,7 @@ from alien_hunt.agent import PaidModel, read_file, resolve_inside
 from alien_hunt.arms import ARMS_FILE, arm_summary, hunt_order, render_table, select_arms, write_label_sheet
 from alien_hunt.atoms import extract_atoms, filter_invariants
 from alien_hunt.budget import Budget, BudgetStop
+from alien_hunt.cache import StageCache, digest, render_section, tree_digest
 from alien_hunt.config import Prices
 from alien_hunt.confirm import (
     DepsStatus,
@@ -40,6 +41,23 @@ _PLAIN_PASSES = 3
 _MAX_CONSECUTIVE_FAILURES = 3
 _EXCERPT_LINES = 20
 _EXCERPT_CHARS = 1500
+
+
+def prompt_digest() -> str:
+    """A hash of the code that writes the prompts and reads the replies of the cached stages, so an edit to a prompt
+    cannot be served an answer to the old one even when the version string has not moved."""
+
+    import inspect
+
+    from alien_hunt import agent, habits, prompts
+
+    sources = [inspect.getsource(module) for module in (prompts, habits, agent)]
+    sources += [
+        inspect.getsource(item)
+        for item in (_rate_batch, _candidate_body, _excerpt, _cap_coherence, _filter_invariants)
+    ]
+    sources += [str((_EXCERPT_LINES, _EXCERPT_CHARS, _PLAIN_PASSES, _PLAIN_SYSTEM_NOTE))]
+    return digest(sources)
 
 
 @dataclass
@@ -122,14 +140,24 @@ def _excerpt(root: Path, atom: Atom) -> str:
         return ""
 
 
-def _candidate_block(root: Path, item: Candidate) -> str:
-    lines = [f"Candidate {item.id}", item.triple_text()]
+def _candidate_body(root: Path, item: Candidate) -> list[str]:
+    lines = [item.triple_text()]
     first, second = _excerpt(root, item.source), _excerpt(root, item.other)
     if first:
         lines.append(f"Code near the source ({item.source.file}):\n{first}")
     if second and second != first:
         lines.append(f"Code near the sink or invariant ({item.other.file}):\n{second}")
-    return "\n".join(lines)
+    return lines
+
+
+def _candidate_block(root: Path, item: Candidate) -> str:
+    return "\n".join([f"Candidate {item.id}", *_candidate_body(root, item)])
+
+
+def _candidate_digest(root: Path, item: Candidate) -> str:
+    """What a rating depends on, without the id: `c000` names a different candidate under another seed."""
+
+    return digest(_candidate_body(root, item))
 
 
 def rate_coherence(
@@ -149,6 +177,44 @@ def rate_coherence(
 
     for offset in range(0, len(candidates), batch_size):
         _rate_batch(model, root, candidates[offset : offset + batch_size], max_output)
+
+
+def rate_coherence_cached(
+    model: PaidModel,
+    root: Path,
+    candidates: list[Candidate],
+    cache: StageCache | None,
+    *,
+    batch_size: int,
+    max_output: int = 4000,
+) -> None:
+    """`rate_coherence`, with a rating looked up by the candidate's content first. Only parsed ratings are stored, so a
+    rating that failed is asked again next time. The candidates still to rate go in batches of their own."""
+
+    if cache is None:
+        rate_coherence(model, root, candidates, batch_size=batch_size, max_output=max_output)
+        return
+    todo: list[tuple[Candidate, str]] = []
+    for candidate in candidates:
+        key = cache.key("coherence", _candidate_digest(root, candidate))
+        entry = cache.get("coherence", key)
+        if entry is None:
+            todo.append((candidate, key))
+            continue
+        candidate.coherence = float(entry["value"]["score"])
+        candidate.path = list(entry["value"]["path"])
+        candidate.rated = True
+        _cap_coherence(candidate, root)
+    if not todo:
+        return
+    before = model.budget.spent
+    try:
+        rate_coherence(model, root, [item for item, _ in todo], batch_size=batch_size, max_output=max_output)
+    finally:
+        each = (model.budget.spent - before) / len(todo)    # a batch is one call: its cost is shared out evenly
+        for candidate, key in todo:
+            if candidate.rated:
+                cache.put("coherence", key, {"score": candidate.coherence, "path": candidate.path}, each)
 
 
 def _rate_batch(model: PaidModel, root: Path, batch: list[Candidate], max_output: int) -> None:
@@ -238,39 +304,55 @@ def propose_candidates(
     return out
 
 
-def _filter_invariants(model: PaidModel, invariants: list) -> list:
+def _filter_invariants(model: PaidModel, invariants: list, cache: StageCache | None = None) -> list:
     if not invariants:
         return []
     listing = "\n".join(f"{item.id} {item.text}" for item in invariants)
+    key = cache.key("invariants", listing) if cache else ""
+    entry = cache.get("invariants", key) if cache else None
+    if entry is not None:
+        keep = entry["value"]["keep"]
+        return invariants if keep is None else filter_invariants(invariants, {str(item) for item in keep})
     user = (
         f"{_PLAIN_SYSTEM_NOTE}\n"
         "Which of these sentences are promises the code could violate?\n"
         'Reply with JSON: {"keep": ["id"]}\n\n'
         + listing
     )
+    before = model.budget.spent
     response = model.chat(
         stage="atoms",
         messages=[{"role": "user", "content": user}],
         tools=None,
         max_tokens=800,
     )
+    keep = None
     try:
         payload = parse_model_json(response.text)
+        found = payload.get("keep") or []
+        if isinstance(found, list):
+            keep = [str(item) for item in found]
     except (json.JSONDecodeError, ValueError):
-        return invariants
-    keep = payload.get("keep") or []
-    if not isinstance(keep, list):
-        return invariants
-    return filter_invariants(invariants, {str(item) for item in keep})
+        pass
+    if cache:
+        cache.put("invariants", key, {"keep": keep}, model.budget.spent - before)
+    return invariants if keep is None else filter_invariants(invariants, set(keep))
 
 
-def _embed_habits(model: PaidModel, texts: list[str]) -> list[list[float]]:
+def _embed_habits(model: PaidModel, texts: list[str], cache: StageCache | None = None) -> list[list[float]]:
     if not texts:
         return []
+    key = cache.key("habit-embeddings", texts) if cache else ""
+    entry = cache.get("habit-embeddings", key) if cache else None
+    if entry is not None:
+        return entry["value"]["vectors"]
+    before = model.budget.spent
     vectors: list[list[float]] = []
     for offset in range(0, len(texts), 64):
         response = model.embed(texts[offset : offset + 64], stage="plain")
         vectors.extend(response.vectors)
+    if cache:
+        cache.put("habit-embeddings", key, {"vectors": vectors}, model.budget.spent - before)
     return vectors
 
 
@@ -340,13 +422,24 @@ def _stages(
     fallback_hunts: int,
     secret: str | None,
     arms: int,
+    cache: StageCache | None = None,
 ) -> None:
     """The search: atoms, plain reviews, candidates, hunts. Whatever ends it early, `state` holds what was collected."""
 
     failures = _Failures(state, secret)
     state.sources, state.sinks, state.invariants, state.mechanisms = extract_atoms(checkout)
-    state.invariants = _filter_invariants(paid, state.invariants)
+    state.invariants = _filter_invariants(paid, state.invariants, cache)
     for index in range(_PLAIN_PASSES):
+        key = cache.key("plain-review", index, _PLAIN_PASSES) if cache else ""
+        entry = cache.get("plain-review", key) if cache else None
+        if entry is not None:
+            claims = [Claim(**item) for item in entry["value"]["claims"]]
+            log.info("plain pass %d: from the cache (0 USD; %.4f USD when %s paid for it)", index + 1, entry["usd"], entry["run_id"])
+            failures.ok()
+            state.claims.extend(claims)
+            _log_claims(local, claims)
+            continue
+        before = budget.spent
         try:
             claims = plain_pass(
                 paid,
@@ -360,14 +453,16 @@ def _stages(
         except LLMError as exc:
             failures.bad(exc, f"plain pass {index + 1}")
             continue
+        if cache:
+            cache.put("plain-review", key, {"claims": [asdict(claim) for claim in claims]}, budget.spent - before)
         failures.ok()
         state.claims.extend(claims)
         _log_claims(local, claims)
     state.habit_strings = habit_texts(state.claims, checkout, scanners=scanners)
-    habit_vectors = _embed_habits(paid, state.habit_strings)
+    habit_vectors = _embed_habits(paid, state.habit_strings, cache)
     pairs = pool_pairs(state.sources, state.sinks, state.invariants, sample_limit=sample_limit, seed=seed)
     state.candidates = propose_candidates(paid, pairs, state.mechanisms, seed=seed, max_output=max_output)[:sample_limit]
-    rate_coherence(paid, checkout, state.candidates, batch_size=coherence_batch, max_output=max_output)
+    rate_coherence_cached(paid, checkout, state.candidates, cache, batch_size=coherence_batch, max_output=max_output)
     state.ranked_07, state.ranked_04 = _score_pool(paid, state.candidates, habit_vectors)
     failures.ok()                                       # the endpoint answered all of that
     floor = [item for item in state.ranked_07 if (item.coherence or 0) >= min_coherence]
@@ -436,6 +531,7 @@ def execute(
     min_coherence: float = 3.0,
     fallback_hunts: int = 3,
     arms: int = 0,
+    cache_dir: Path | None = None,
 ) -> Path:
     """Run the pipeline and return the report path.
 
@@ -461,6 +557,27 @@ def execute(
         },
     )
     paid = PaidModel(model, budget, prices)
+    cache = None
+    if cache_dir is not None:
+        cache = StageCache(
+            cache_dir,
+            fingerprint={
+                "alien_hunt": __version__,
+                "target": target,
+                "commit": commit,
+                "tree": tree_digest(checkout),
+                "chat_model": getattr(model, "model", ""),
+                "embedding_model": getattr(model, "embedding_model", ""),
+                "base_url": getattr(model, "base_url", ""),
+                "temperature": getattr(model, "temperature", None),
+                "plain_temperature": plain_temperature,
+                "max_output": max_output,
+                "review_rounds": review_rounds,
+                "coherence_batch": coherence_batch,
+                "prompts": prompt_digest(),
+            },
+            run_id=run_id,
+        )
     state = RunState()
     when = commit_time or datetime.now(timezone.utc)
     failure: BaseException | None = None
@@ -484,6 +601,7 @@ def execute(
             fallback_hunts=fallback_hunts,
             secret=secret,
             arms=arms,
+            cache=cache,
         )
     except BudgetStop:
         state.stopped = True
@@ -512,7 +630,7 @@ def execute(
         log.warning("interrupted during confirmation; the report covers what was confirmed so far")
         state.error = state.error or "interrupted during confirmation"
         failure = failure or exc
-    path = _persist(state, out_dir, budget, known, target, commit, secret, run_id, seed=seed, stopped=state.stopped)
+    path = _persist(state, out_dir, budget, known, target, commit, secret, run_id, seed=seed, stopped=state.stopped, cache=cache)
     if failure is not None:
         raise failure
     return path
@@ -585,6 +703,7 @@ def _persist(
     *,
     seed: int,
     stopped: bool,
+    cache: StageCache | None = None,
 ) -> Path:
     confirmed_pairs = [(claim, confirmation) for claim, confirmation in state.confirmations if confirmation.confirmed]
     confirmed = unique_confirmed(confirmed_pairs, state.confirmed_vectors)
@@ -695,6 +814,12 @@ def _persist(
         skipped=state.skipped,
         comparison=comparison,
     )
+    if cache:
+        rows = cache.summary()
+        report += "\n" + render_section(rows)
+        record = json.loads((out_dir / RUN_FILE).read_text(encoding="utf-8"))
+        record["cache"] = rows
+        dump_json(out_dir / RUN_FILE, record)
     if state.error:
         report += f"\n## Error\n\n{state.error}\n"
     path = out_dir / "REPORT.md"
