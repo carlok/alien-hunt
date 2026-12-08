@@ -1,8 +1,8 @@
 # Pre-registration: does the score choose anything? 12 held-out libraries
 
-**Status: DRAFT. Not registered until the two fields marked PENDING are filled, the file is committed and pushed, and the `.ots` stamp is committed next to it. No paid call is made before that.**
+**Registered 2026-12-08 by committing and pushing this file and stamping it with OpenTimestamps (`PLAN.md.ots`). No paid call was made before that.**
 
-Written 2026-12-05, before any result exists. Everything below is fixed at registration. Later changes go in *Deviations* only, each with a date and a reason.
+Drafted 2026-12-05, finalised 2026-12-08, before any result exists. Everything below is fixed at registration. Later changes go in *Deviations* only, each with a date and a reason.
 
 ## Question
 
@@ -32,9 +32,10 @@ Every case is conditioned on the pool being able to reach a function the fix cha
 ## Model and settings
 
 - Chat: `claude-sonnet-5-5` through Anthropic's OpenAI-compatible endpoint (`temperature = false`, `plain_temperature` default 0.8, `max_tokens_per_hunt` 8000, `container_image` python:3.12-slim). Adaptive thinking is on and cannot be turned off for this model; its tokens are billed and may or may not be in the reported usage.
-- Embeddings: `text-embedding-3-small`.
+- Embeddings: `text-embedding-3-small` at OpenAI, with its own key. Anthropic's API has no embeddings endpoint (`/v1/embeddings` returned 404 on 2026-12-08), so the Anthropic keys cannot serve this role. It is the model every earlier run used.
+- Keys: two Anthropic keys, one for the runs (chat) and one for the blind labelling sessions, so the spend of the two can be told apart in the console; and one OpenAI key for embeddings. They live in the environment only.
 - Config file SHA-256: `ab01444c616a76a3f43b8e27a71f535346c77026e1463d85b317c3064624e581` (`alien-hunt.toml`, which stays out of the repository because it is gitignored).
-- alien-hunt commit: **PENDING** (the merge commit of PRs #14, #15 and #16 on `master`; the run uses the container runner, `--cache cache`).
+- alien-hunt commit: `6f7ce0671b04375cc2b5cf8e053577e5f8629d0e` (`master` after PRs #14, #15 and #16), run through the container runner `scripts/ah-container.sh` with `--cache cache`.
 - `alien-hunt run URL --commit <vulnerable> --known cases/heldout-2026/<id>.toml --arms 10 --budget 4 --seed 0 --cache cache` for the main pass, and the same with `--seed 1` for the second pass.
 - Scanners: none is installed in the container, so no scanner text enters the habit set, in any run.
 - Seed 1 shares the three plain reviews, the invariant filter and the habit embeddings with seed 0 through the cache. It re-draws the pool, so it pays again for mechanism proposals, for ratings of candidates seed 0 never drew, and for its hunts.
